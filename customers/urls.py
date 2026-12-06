@@ -14,6 +14,6 @@ urlpatterns = [
     path(
         "<int:pk>/",
         CustomerDetailUpdateAPIView.as_view(),
-        name="customer-detail-update-delete",
+        name="customer-detail-update",
     ),
 ]

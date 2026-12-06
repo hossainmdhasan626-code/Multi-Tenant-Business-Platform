@@ -1,6 +1,3 @@
-# ---Django---
-import logging
-
 # ---Drf---
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
@@ -15,8 +12,6 @@ from common.permissions.IsTenantUser import IsTenantUser
 from invoices.services.create_invoice_services import create_invoice
 from invoices.services.get_invoices_details import get_invoices_details
 from invoices.services.invoice_filter import invoice_filter
-
-# logger = logging.getLogger(__name__)
 
 
 # Create your views here.

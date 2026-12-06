@@ -85,3 +85,9 @@ class TenantSubscription(TimeStampedModel):
     canceled_at = models.DateTimeField(
         null=True, blank=True, help_text="কবে সাবস্ক্রিপশন ক্যানসেল করেছে"
     )
+
+
+class CreditPackage(TimeStampedModel):
+    credits = models.PositiveIntegerField(unique=True)
+    price = models.DecimalField()
+    is_active = models.BooleanField(default=False)

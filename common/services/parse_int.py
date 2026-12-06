@@ -10,6 +10,10 @@ def parse_int(data, field):
 
         else:
             data = int(data)
+            if not data > 0:
+                raise ValidationError(
+                    f"{field} অবশ্যই একটি বৈধ সংখ্যা হতে হবে। আপনি পাঠিয়েছেন: '{data}'"
+                )
             return data
 
     except ValueError:

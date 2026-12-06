@@ -6,21 +6,21 @@ from common.models import TimeStampedModel
 
 
 class PaymentTransaction(TimeStampedModel):
-    tenants = models.ForeignKey(
-        "tenants.Tenant", on_delete=models.CASCADE, related_name="apyment_transaction"
-    )
-
     class Provider(models.TextChoices):
         BKASH = "BKASH", "bKash"
         NAGAD = "NAGAD", "Nagad"
         SSLCOMMERZ = "SSLCOMMERZ", "SSLCommerz"
-        STRIPE = "STRIPE", "Stripe"
+        STRIPE = (
+            "STRIPE",
+            "Stripe",
+        )
+        FAKE = "FAKE", "Fake (testing)"
 
     class Status(models.TextChoices):
+        INITIATED = "INITIATED", "Initiated"
         PENDING = "PENDING", "Pending"
         SUCCESS = "SUCCESS", "Success"
         FAILED = "FAILED", "Failed"
-        CANCELLED = "CANCELLED", "Cancelled"
 
     class Purpose(models.TextChoices):
         SUBSCRIPTION = "SUBSCRIPTION", "Subscription Plan Purchase"
@@ -35,6 +35,22 @@ class PaymentTransaction(TimeStampedModel):
         max_length=255, unique=True, null=True, blank=True
     )
     status = models.CharField(
-        max_length=20, choices=Status.choices, default=Status.PENDING
+        max_length=20, choices=Status.choices, default=Status.INITIATED
+    )
+    credit = models.IntegerField(default=0)
+    subscrip = models.ForeignKey(
+        "subscriptions.SubscriptionPlan",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="subscription_plan",
+    )
+
+    credit_package = models.ForeignKey(
+        "subscriptions.CreditPackage",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="credit_package",
     )
     payment_purpose = models.CharField(max_length=30, choices=Purpose.choices)
