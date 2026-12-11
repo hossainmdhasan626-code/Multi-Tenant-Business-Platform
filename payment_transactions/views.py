@@ -11,6 +11,7 @@ from payment_transactions.services.confirm_fake_payment import confirm_fake_paym
 
 # ---Services---
 from payment_transactions.services.create_credit_purchase import create_credit_purchase
+from payment_transactions.services.payment_history import payment_history
 
 
 # Create your views here.
@@ -67,3 +68,16 @@ class FakePaymentConfirmAPIView(APIView):
                 },
                 status=status.HTTP_200_OK,
             )
+
+
+class PaymentHistoryAPIView(APIView):
+    permission_classes = [IsAuthenticated, IsOwner]
+
+    def get(self, request):
+
+        data = payment_history(request=request, view_instance=self)
+
+        return Response(
+            {"message": "পেমেন্টের তালিকা সফলভাবে পাওয়া গিয়েছে।", "data": data},
+            status=status.HTTP_200_OK,
+        )

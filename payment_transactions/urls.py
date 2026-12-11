@@ -4,6 +4,7 @@ from django.urls import path
 # ---APIView---
 from payment_transactions.views import (
     FakePaymentConfirmAPIView,
+    PaymentHistoryAPIView,
     PaymentTransactionAPIView,
 )
 
@@ -16,4 +17,5 @@ urlpatterns = [
         FakePaymentConfirmAPIView.as_view(),
         name="fake-payment",
     ),
+    path("payments/", PaymentHistoryAPIView.as_view(), name="payment-history"),
 ]
