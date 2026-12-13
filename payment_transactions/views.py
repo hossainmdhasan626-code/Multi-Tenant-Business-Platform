@@ -32,13 +32,13 @@ class FakePaymentConfirmAPIView(APIView):
 
         if result == "success":
             return Response(
-                {"message": "ক্রেডিট যোগ করা হয়েছে", "data": data},
+                {"message": "পেমেন্ট সফলভাবে সম্পন্ন হয়েছে।", "data": data},
                 status=status.HTTP_200_OK,
             )
         if result == "failure":
             return Response(
                 {
-                    "message": "পেমেন্ট ব্যর্থ হয়েছে। কোনো ক্রেডিট যোগ করা হয়নি।",
+                    "message": "পেমেন্ট ব্যর্থ হয়েছে।",
                     "data": data,
                 },
                 status=status.HTTP_200_OK,
