@@ -2,35 +2,25 @@ import uuid
 
 # ---Django---
 from django.db import transaction
-
-# ---Drf---
 from rest_framework.exceptions import NotFound
 
 # ---Services---
-from common.services.parse_int import parse_int
-
-# ---Model---
 from payment_transactions.models import PaymentTransaction
 
 # ---Serializer---
 from payment_transactions.serializer import PaymentTransactionSerializer
 
 # ---Model---
-from subscriptions.models import CreditPackage
+from subscriptions.models import SubscriptionPlan
 
 
 @transaction.atomic
-def create_credit_purchase(tenant, credit_amount):
-
-    # credit valu is it legal
-    credit_amount = parse_int(data=credit_amount, field="Credit")
-
+def subscription_purchase(tenant, pk):
+    # সিলেক্ট করা সাবস্ক্রিপশন বের করে আনা।
     try:
-        credit_package = CreditPackage.objects.get(
-            credits=credit_amount, is_active=True
-        )
-    except CreditPackage.DoesNotExist:
-        raise NotFound("আপনার চাওয়া প্যাকেজটি খুঁজে পাওয়া যায়নি।")
+        subscription = SubscriptionPlan.objects.get(id=pk, is_active=True)
+    except SubscriptionPlan.DoesNotExist:
+        raise NotFound("আপনার চাওয়া সাবস্ক্রিপশন প্যাকেজটি খুঁজে পাওয়া যায়নি।")
 
     unique_id = uuid.uuid4().hex[:12].upper()
     transaction_id = f"TXN_{unique_id}"
@@ -38,12 +28,11 @@ def create_credit_purchase(tenant, credit_amount):
     # Create a Payment Transaction
     payment_transaction = PaymentTransaction.objects.create(
         tenant=tenant,
-        amount=credit_package.price,
-        credit=credit_package.credits,
+        amount=subscription.price,
         payment_provider=PaymentTransaction.Provider.FAKE,
         transaction_id=transaction_id,
-        credit_package=credit_package,
-        payment_purpose=PaymentTransaction.Purpose.CREDIT_TOPUP,
+        subscrip=subscription,
+        payment_purpose=PaymentTransaction.Purpose.SUBSCRIPTION,
     )
 
     serializer = PaymentTransactionSerializer(instance=payment_transaction)

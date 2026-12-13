@@ -23,7 +23,7 @@ class ConflictError(APIException):
 
 
 @transaction.atomic
-def confirm_fake_payment(tenant, payment_id, result, salesman):
+def add_purchased_credits_to_tenant(tenant, payment_id, result, salesman):
 
     if not isinstance(result, str) or not result in ("success", "failure"):
         raise ValidationError('রেজাল্ট অবশ্যই "success" অথবা "failure" হতে হবে।')
@@ -37,11 +37,8 @@ def confirm_fake_payment(tenant, payment_id, result, salesman):
     except PaymentTransaction.DoesNotExist:
         raise NotFound("আপনার চাওয়া পেমেন্টটি খুঁজে পাওয়া যায়নি।")
 
-    if (
-        not payment_transaction.payment_purpose
-        == PaymentTransaction.Purpose.CREDIT_TOPUP
-    ):
-        raise ValidationError("এই পেমেন্টটি ক্রেডিট কেনার জন্য নয়।")
+    if payment_transaction.payment_purpose == PaymentTransaction.Purpose.SUBSCRIPTION:
+        raise ValidationError("এই পেমেন্টটি সাপক্রিপশন কেনার জন্য নয়।")
 
     if not payment_transaction.status == PaymentTransaction.Status.INITIATED:
         raise ConflictError()

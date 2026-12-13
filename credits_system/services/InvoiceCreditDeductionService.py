@@ -7,6 +7,9 @@ from rest_framework.exceptions import ValidationError
 # ---Model---
 from credits_system.models import CreditTransaction, TenantCreditBalance
 
+# ---Servics---
+from subscriptions.services.is_tenant_unlimited import is_tenant_unlimited
+
 
 class InvoiceCreditDeductionService:
     @transaction.atomic
@@ -18,7 +21,7 @@ class InvoiceCreditDeductionService:
         transaction_type = None
         credit_bucket = None
 
-        if credit.is_unlimited == True:
+        if is_tenant_unlimited(tenant=tenant):
             return True
 
         elif credit.free_credits and credit.free_credits >= amount:

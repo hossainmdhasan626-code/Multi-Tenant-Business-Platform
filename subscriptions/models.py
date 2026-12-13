@@ -10,7 +10,6 @@ class SubscriptionPlan(TimeStampedModel):
     class BillingCycle(models.TextChoices):
         MONTHLY = "MONTHLY", "Monthly"
         YEARLY = "YEARLY", "Yearly"
-        LIFETIME = "LIFETIME", "Lifetime"
 
     name = models.CharField(max_length=100)
     code = models.SlugField(unique=True)

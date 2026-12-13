@@ -5,13 +5,13 @@ from django.urls import path
 from payment_transactions.views import (
     FakePaymentConfirmAPIView,
     PaymentHistoryAPIView,
-    PaymentTransactionAPIView,
+    # PaymentTransactionAPIView,
 )
 
 urlpatterns = [
-    path(
-        "credit-purchase/", PaymentTransactionAPIView.as_view(), name="credit-purchase"
-    ),
+    # path(
+    #     "credit-purchase/", PaymentTransactionAPIView.as_view(), name="credit-purchase"
+    # ),
     path(
         "fake-payment/<int:pk>/",
         FakePaymentConfirmAPIView.as_view(),

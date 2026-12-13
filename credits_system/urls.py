@@ -3,6 +3,7 @@ from django.urls import path
 
 # ---APIView---
 from credits_system.views import (
+    CreditPurchaseAPIView,
     CreditTransactionAPIView,
     CreditTransactionDetailsAPIView,
     TenantCreditBalanceAPIView,
@@ -15,6 +16,7 @@ urlpatterns = [
         CreditTransactionAPIView.as_view(),
         name="credit-transaction",
     ),
+    path("credit-purchase/", CreditPurchaseAPIView.as_view(), name="credit-purchase"),
     path(
         "<int:pk>/credit-transaction-details/",
         CreditTransactionDetailsAPIView.as_view(),

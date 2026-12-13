@@ -15,7 +15,6 @@ class TenantCreditBalance(TimeStampedModel):
     )
     free_credits = models.PositiveIntegerField(default=0)
     purchased_credits = models.PositiveIntegerField(default=0)
-    is_unlimited = models.BooleanField(default=False)
 
     # পারফরম্যান্সের জন্য এই মাসের খরচ ট্র্যাক করে রাখা
     spent_this_month = models.PositiveIntegerField(default=0)

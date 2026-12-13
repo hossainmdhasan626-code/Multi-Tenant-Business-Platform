@@ -11,9 +11,7 @@ from common.permissions.IsTenantUser import IsTenantUser
 
 # ---Services---
 from subscriptions.services.get_all_subscription_plan import get_all_subscription_plan
-from subscriptions.services.tenant_subscription_services import (
-    tenant_subscription_services,
-)
+from subscriptions.services.subscription_purchase import subscription_purchase
 
 
 # Create your views here.
@@ -32,18 +30,16 @@ class SubscriptionPlanAPIView(APIView):
         )
 
 
-class TenantSubscriptionAPIView(APIView):
+class TenantSubscriptionPurchaseAPIView(APIView):
     permission_classes = [IsAuthenticated, IsTenantUser, IsOwner]
 
-    def post(self, request):
+    def post(self, request, pk):
 
-        tenant_subscription = tenant_subscription_services(
-            data=request.data, tenant=request.user.tenant
-        )
+        tenant_subscription = subscription_purchase(tenant=request.user.tenant, pk=pk)
 
         return Response(
             {
-                "message": "আপনার নেয়া সুপস্ক্রিপশনটি সফল ভাবে চালু হয়েছে।",
+                "message": "সাপস্ক্রিপশনটি কেনার অনুরোধ সফলভাবে তৈরি হয়েছে।",
                 "data": tenant_subscription,
             },
             status=status.HTTP_201_CREATED,

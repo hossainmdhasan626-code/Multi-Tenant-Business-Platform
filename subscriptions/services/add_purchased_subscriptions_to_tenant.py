@@ -1,0 +1,84 @@
+# ---Django---
+from datetime import timedelta
+
+from django.db import transaction
+from django.utils import timezone
+
+# ---Drf---
+from rest_framework import status
+from rest_framework.exceptions import APIException, NotFound, ValidationError
+
+# ---Services---
+from common.services.parse_int import parse_int
+
+# ---Model---
+from payment_transactions.models import PaymentTransaction
+
+# ---Serializer---
+from payment_transactions.serializer import PaymentTransactionSerializer
+from subscriptions.models import SubscriptionPlan, TenantSubscription
+
+
+class ConflictError(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_detail = "পেমেন্টটি আগেই প্রসেস করা হয়েছে।"
+    default_code = "conflict"
+
+
+@transaction.atomic
+def add_purchased_subscriptions_to_tenant(tenant, payment_id, result):
+
+    if not isinstance(result, str) or not result in ("success", "failure"):
+        raise ValidationError('রেজাল্ট অবশ্যই "success" অথবা "failure" হতে হবে।')
+
+    payment_id = parse_int(data=payment_id, field="payment_id")
+
+    try:
+        payment_transaction = PaymentTransaction.objects.select_for_update().get(
+            tenant=tenant, id=payment_id
+        )
+    except PaymentTransaction.DoesNotExist:
+        raise NotFound("আপনার চাওয়া পেমেন্টটি খুঁজে পাওয়া যায়নি।")
+
+    if payment_transaction.payment_purpose == PaymentTransaction.Purpose.CREDIT_TOPUP:
+        raise ValidationError("এই পেমেন্টটি ক্রেডিট কেনার জন্য নয়।")
+
+    if not payment_transaction.status == PaymentTransaction.Status.INITIATED:
+        raise ConflictError()
+
+    if result == "success":
+        payment_transaction.status = PaymentTransaction.Status.SUCCESS
+        payment_transaction.save(update_fields=["status"])
+
+        start_date = timezone.now()
+
+        subscription = payment_transaction.subscrip
+
+        if subscription.billing_cycle == SubscriptionPlan.BillingCycle.MONTHLY:
+            end_date = start_date + timedelta(days=30)
+        elif subscription.billing_cycle == SubscriptionPlan.BillingCycle.YEARLY:
+            end_date = start_date + timedelta(days=365)
+        else:
+            end_date = start_date + timedelta(days=30)
+
+        tenant_subscription, created = TenantSubscription.objects.update_or_create(
+            tenant=tenant,
+            defaults={
+                "plan": subscription,
+                "status": TenantSubscription.Status.ACTIVE,
+                "start_date": start_date,
+                "end_date": end_date,
+                "price_snapshot": subscription.price,
+            },
+        )
+
+        serializer = PaymentTransactionSerializer(instance=payment_transaction)
+
+        return serializer.data
+
+    if result == "failure":
+        payment_transaction.status = PaymentTransaction.Status.FAILED
+        payment_transaction.save(update_fields=["status"])
+
+        serializer = PaymentTransactionSerializer(instance=payment_transaction)
+        return serializer.data
