@@ -14,6 +14,10 @@ class CourierDelivery(TimeStampedModel):
         RETURNED = "RETURNED", "Returned to Merchant"
         CANCELLED = "CANCELLED", "Cancelled"
 
+    tenant = models.ForeignKey(
+        "tenants.Tenant", on_delete=models.CASCADE, related_name="courier_delivery"
+    )
+
     sale = models.OneToOneField(
         "invoices.Invoice",
         on_delete=models.CASCADE,

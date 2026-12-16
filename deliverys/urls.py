@@ -2,8 +2,16 @@
 from django.urls import path
 
 # ---APIView---
-from deliverys.views import CourierDeliveryAPIView
+from deliverys.views import (
+    CourierDeliveryBookingAPIView,
+    CourierDeliveryBookingHistoryAPIView,
+)
 
 urlpatterns = [
-    path("", CourierDeliveryAPIView.as_view(), name="courier-delivery"),
+    path(
+        "",
+        CourierDeliveryBookingHistoryAPIView.as_view(),
+        name="courier-delivery-history",
+    ),
+    path("<int:pk>/", CourierDeliveryBookingAPIView.as_view(), name="courier-delivery"),
 ]
